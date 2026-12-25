@@ -629,9 +629,20 @@ of them. Check whether your router's WAN address is itself private (192.168.x.x,
 inner router's rules alone will not get traffic through. Point the upstream rules at
 the inner router's WAN address, not at the Pi.
 
-Note that many consumer routers cannot loop a connection to their own public address
-back inside (no NAT hairpinning), so **you cannot test forwarding from your own LAN**.
-A timeout from inside proves nothing; test from mobile data instead.
+**Always test port forwarding from outside your own network** — a phone on mobile
+data, with wifi off. Testing from the LAN is worthless either way, and both ways of
+being wrong have bitten this setup:
+
+- A router that cannot loop a connection to its own public address back inside (no
+  NAT hairpinning) gives you a **timeout even when forwarding is perfect**.
+- A router that *can* hairpin gives you a **successful connection even when no
+  forwarding rule exists at all** — a false all-clear, which is the worse of the two.
+
+**Re-test after anything that touches the router.** Forwarding rules live only on the
+router, so replacing or factory-resetting it silently removes them. The server shows
+no symptom, LAN players notice nothing, and remote players simply find the server
+unreachable — which tends to get reported as "the server is down", if at all. This
+setup lost external access that way twice before anyone diagnosed it.
 
 ### Step 3: Test Port Forwarding
 
