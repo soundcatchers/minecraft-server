@@ -102,6 +102,15 @@ update_paper() {
 
 update_geyser() {
     log "Checking for Geyser updates..."
+
+    # Hold Geyser at its current build while a pin file exists. Used when an
+    # upstream release is broken and "newest" is not the build we want, so the
+    # nightly job does not quietly reinstall it. Delete the file to resume.
+    # Paper, Floodgate and ViaVersion are unaffected.
+    if [ -f "$SERVER_DIR/.geyser-pinned" ]; then
+        log "  Geyser is PINNED - skipping. Reason: $(head -1 "$SERVER_DIR/.geyser-pinned" 2>/dev/null)"
+        return 0
+    fi
     
     CURRENT_BUILD=$(grep "^geyser=" "$VERSION_FILE" 2>/dev/null | cut -d= -f2)
     
